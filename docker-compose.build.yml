@@ -1,0 +1,8 @@
+# 本地从源码构建调试用覆盖配置：
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+services:
+  readsite:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: readsite:local

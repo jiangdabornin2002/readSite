@@ -1,0 +1,15 @@
+# 运行时数据与私密配置（切勿提交到 GitHub）
+data/
+books/*
+!books/.gitkeep
+.env
+.env.*
+!.env.example
+
+# Python 与系统临时文件
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+.DS_Store

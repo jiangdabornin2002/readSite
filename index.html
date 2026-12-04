@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>墨读 - 极简文章阅读</title>
+  <meta name="description" content="简洁、纯粹的文章与文本阅读前端，支持日间与夜间模式、标题/内容多词搜索与移动端沉浸阅读。" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <script>
+    (function () {
+      try {
+        var root = document.documentElement;
+        var palettes = {
+          neutral: ["oklch(0.205 0 0)", "oklch(0.985 0 0)", "oklch(0.922 0 0)", "oklch(0.205 0 0)"],
+          amber: ["oklch(0.555 0.163 48.998)", "oklch(0.987 0.022 95.277)", "oklch(0.769 0.188 70.08)", "oklch(0.18 0.03 55)"],
+          blue: ["oklch(0.488 0.243 264.376)", "oklch(0.97 0.014 254.604)", "oklch(0.623 0.214 259.815)", "oklch(0.98 0.01 255)"],
+          cyan: ["oklch(0.52 0.105 223.128)", "oklch(0.984 0.019 200.873)", "oklch(0.715 0.143 215.221)", "oklch(0.16 0.03 215)"],
+          emerald: ["oklch(0.508 0.118 165.612)", "oklch(0.979 0.021 166.113)", "oklch(0.696 0.17 162.48)", "oklch(0.15 0.03 162)"],
+          fuchsia: ["oklch(0.518 0.253 323.949)", "oklch(0.977 0.017 320.058)", "oklch(0.667 0.295 322.15)", "oklch(0.98 0.01 320)"],
+          green: ["oklch(0.527 0.154 150.069)", "oklch(0.982 0.018 155.826)", "oklch(0.723 0.219 149.579)", "oklch(0.15 0.03 150)"],
+          indigo: ["oklch(0.457 0.24 277.023)", "oklch(0.962 0.018 272.314)", "oklch(0.585 0.233 277.117)", "oklch(0.98 0.01 275)"],
+          lime: ["oklch(0.453 0.124 130.933)", "oklch(0.98 0.02 130)", "oklch(0.768 0.233 130.85)", "oklch(0.18 0.04 130)"],
+          orange: ["oklch(0.553 0.195 38.402)", "oklch(0.98 0.016 73.684)", "oklch(0.705 0.213 47.604)", "oklch(0.16 0.03 45)"],
+          pink: ["oklch(0.525 0.223 3.958)", "oklch(0.971 0.014 343.198)", "oklch(0.656 0.241 354.308)", "oklch(0.98 0.01 350)"],
+          purple: ["oklch(0.496 0.265 301.924)", "oklch(0.977 0.014 308.299)", "oklch(0.627 0.265 303.9)", "oklch(0.98 0.01 305)"],
+          red: ["oklch(0.505 0.213 27.518)", "oklch(0.971 0.013 17.38)", "oklch(0.637 0.237 25.331)", "oklch(0.98 0.01 20)"],
+          rose: ["oklch(0.514 0.222 16.935)", "oklch(0.969 0.015 12.422)", "oklch(0.645 0.246 16.439)", "oklch(0.98 0.01 16)"],
+          sky: ["oklch(0.5 0.134 242.749)", "oklch(0.977 0.013 236.62)", "oklch(0.685 0.169 237.323)", "oklch(0.15 0.03 240)"],
+          teal: ["oklch(0.511 0.096 186.391)", "oklch(0.984 0.014 180.72)", "oklch(0.704 0.14 182.503)", "oklch(0.15 0.03 185)"],
+          violet: ["oklch(0.491 0.27 292.581)", "oklch(0.969 0.016 293.756)", "oklch(0.606 0.25 292.717)", "oklch(0.98 0.01 292)"],
+          yellow: ["oklch(0.476 0.114 61.907)", "oklch(0.98 0.02 90)", "oklch(0.795 0.184 86.047)", "oklch(0.18 0.04 80)"]
+        };
+
+        var savedTheme = localStorage.getItem("readsite-theme") || "dark";
+        var isDark =
+          savedTheme === "dark" ||
+          (savedTheme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.dataset.theme = isDark ? "dark" : "light";
+        root.dataset.themePreference = savedTheme;
+
+        var paletteName = localStorage.getItem("readsite-palette") || "emerald";
+        if (!Object.prototype.hasOwnProperty.call(palettes, paletteName)) paletteName = "emerald";
+        var p = palettes[paletteName];
+        root.dataset.palette = paletteName;
+        root.style.setProperty("--palette-light", p[0]);
+        root.style.setProperty("--palette-light-label", p[1]);
+        root.style.setProperty("--palette-dark", p[2]);
+        root.style.setProperty("--palette-dark-label", p[3]);
+
+        var isMobile = window.matchMedia("(max-width: 820px)").matches;
+        var fontSize = Number(localStorage.getItem("readsite-font-size") || (isMobile ? 17 : 18));
+        if (!Number.isFinite(fontSize) || fontSize < 12 || fontSize > 28) fontSize = isMobile ? 17 : 18;
+        root.style.setProperty("--reader-font-size", fontSize + "px");
+
+        var lineHeight = Number(localStorage.getItem("readsite-line-height") || (isMobile ? 1.75 : 1.8));
+        if (!Number.isFinite(lineHeight) || lineHeight < 1.2 || lineHeight > 2.5) lineHeight = 1.8;
+        root.style.setProperty("--reader-line-height", String(lineHeight));
+
+        var paraSpacing = localStorage.getItem("readsite-paragraph-spacing");
+        var paraNum = paraSpacing === null || paraSpacing === "" ? 0.8 : Number(paraSpacing);
+        if (!Number.isFinite(paraNum) || paraNum < 0 || paraNum > 1.6) paraNum = 0.8;
+        root.style.setProperty("--reader-paragraph-spacing", paraNum + "em");
+
+        var readerWidth = localStorage.getItem("readsite-reader-width") || "auto";
+        root.dataset.readerWidth = readerWidth;
+        if (readerWidth !== "auto" && Number.isFinite(Number(readerWidth))) {
+          root.style.setProperty("--reader-paper-width", Number(readerWidth) + "px");
+        }
+
+        root.dataset.readerFont = localStorage.getItem("readsite-reader-font") || "sans";
+        root.dataset.readerJustify = localStorage.getItem("readsite-reader-justify") === "on" ? "on" : "off";
+        root.dataset.readerPaper = localStorage.getItem("readsite-reader-paper") || (isDark ? "night" : "gray");
+
+        var metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.setAttribute("content", isDark ? "#0a0a0a" : "#ffffff");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="readingProgress" class="readingProgress" aria-hidden="true"></div>
+
+  <main class="appShell isLoggedOut" id="appShell">
+    <!-- 顶部导航栏 -->
+    <header class="siteHeader" id="siteHeader">
+      <div class="headerLeft">
+        <a class="mobileBackLink" id="mobileBackLink" href="#/" aria-label="返回文章列表" title="返回文章列表" hidden>
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+        </a>
+        <a class="brand" href="#/" id="brandLink" aria-label="墨读，返回首页">
+          <span>墨读</span>
+        </a>
+      </div>
+
+      <nav class="headerPrimaryNav" aria-label="主导航" id="primaryNav">
+        <a href="#/" data-nav="catalog" aria-current="page">文章</a>
+        <a href="#/bookmarks" data-nav="bookmarks">收藏</a>
+      </nav>
+
+      <div class="headerTools">
+        <form class="searchForm" id="searchForm" role="search">
+          <button
+            class="iconButton searchExpandToggle"
+            id="searchExpandToggle"
+            type="button"
+            aria-label="展开搜索框"
+            aria-expanded="false"
+            title="搜索"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+          </button>
+
+          <div class="searchInputWrap">
+            <div class="headerSearchField">
+              <button
+                class="searchFieldToggle"
+                id="searchFieldToggle"
+                type="button"
+                aria-label="收起搜索框"
+                title="收起搜索框"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <path d="m21 21-4.3-4.3"></path>
+                </svg>
+              </button>
+              <input
+                id="searchInput"
+                type="search"
+                placeholder="多个关键词用空格分开"
+                aria-label="搜索文章"
+                autocomplete="off"
+                enterkeyhint="search"
+              />
+              <span class="inPageMatchBadge" id="inPageMatchBadge" hidden></span>
+              <button
+                class="searchClearBtn"
+                id="searchClearBtn"
+                type="button"
+                aria-label="清空搜索"
+                title="清空搜索"
+                hidden
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 6 6 18"></path>
+                  <path d="m6 6 12 12"></path>
+                </svg>
+              </button>
+            </div>
+
+            <!-- 搜索模式切换浮条（标题 / 内容，复刻图 1） -->
+            <div class="searchModePopover" id="searchModePopover" role="radiogroup" aria-label="搜索范围" hidden>
+              <button type="button" role="radio" data-search-mode="title" aria-checked="false">标题</button>
+              <button type="button" role="radio" data-search-mode="content" class="isActive" aria-checked="true">内容</button>
+            </div>
+          </div>
+
+          <button class="headerSearchCancel" id="headerSearchCancel" type="button">取消</button>
+        </form>
+
+        <div class="headerActions">
+          <button
+            class="iconButton themeToggle"
+            id="themeToggle"
+            type="button"
+            aria-label="切换明暗模式"
+            title="切换明暗模式"
+          >
+            <svg class="iconSun" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <svg class="iconMoon" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
+
+          <div class="menuControl" id="mainMenuControl">
+            <button
+              class="iconButton"
+              id="mainMenuBtn"
+              type="button"
+              aria-label="导航菜单"
+              aria-expanded="false"
+              aria-haspopup="menu"
+              title="导航菜单"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" x2="20" y1="12" y2="12"></line>
+                <line x1="4" x2="20" y1="6" y2="6"></line>
+                <line x1="4" x2="20" y1="18" y2="18"></line>
+              </svg>
+            </button>
+
+            <div class="uiMenuPanel mainMenuPanel" id="mainMenuPanel" role="menu" hidden></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <input type="file" id="txtFileInput" accept=".txt,text/plain" multiple hidden />
+
+    <!-- 动态视图容器 -->
+    <div id="viewRoot" class="viewRoot"></div>
+  </main>
+
+  <!-- 轻提示 -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

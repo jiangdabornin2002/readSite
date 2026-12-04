@@ -1,0 +1,44 @@
+services:
+  readsite:
+    # 上游推送到 GitHub Container Registry (GHCR) 的预构建镜像
+    # 下游可通过 .env 修改 READSITE_IMAGE（如 ghcr.io/<你的GitHub用户名>/readsite）与 READSITE_TAG（latest 或 v1.0.0）
+    image: ${READSITE_IMAGE:-ghcr.io/your-username/readsite}:${READSITE_TAG:-latest}
+    container_name: readsite
+    restart: unless-stopped
+    ports:
+      - "${READSITE_PORT:-8765}:8765"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      READSITE_BOOKS_DIR: /data/books
+      READSITE_DATA_DIR: /data/state
+      READSITE_AUTO_SCAN: ${READSITE_AUTO_SCAN:-1}
+      READSITE_SEED_DEMO: ${READSITE_SEED_DEMO:-0}
+      # 可选：首次启动时自动创建管理员（留空则通过网页 #/register 初始化第一个管理员）
+      READSITE_ADMIN_USER: ${READSITE_ADMIN_USER:-}
+      READSITE_ADMIN_PASS: ${READSITE_ADMIN_PASS:-}
+      # 512MB 小内存安全默认值；大内存服务器可按需在 .env 中调大提速
+      READSITE_INDEX_HEAP: ${READSITE_INDEX_HEAP:-25165824}
+      READSITE_INDEX_THREADS: ${READSITE_INDEX_THREADS:-1}
+      READSITE_SCAN_BATCH_DOCS: ${READSITE_SCAN_BATCH_DOCS:-80}
+      READSITE_SCAN_BATCH_BYTES: ${READSITE_SCAN_BATCH_BYTES:-4194304}
+      READSITE_SQLITE_CACHE_KB: ${READSITE_SQLITE_CACHE_KB:-4096}
+      READSITE_ARCHIVE_CACHE_BYTES: ${READSITE_ARCHIVE_CACHE_BYTES:-8388608}
+    volumes:
+      # 文章与压缩包目录（建议直接挂载宿主机大容量目录）
+      - ${READSITE_HOST_BOOKS_DIR:-./books}:/data/books
+      # SQLite 数据库与 Tantivy 全文索引目录
+      - ${READSITE_HOST_DATA_DIR:-./data}:/data/state
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+  # 可选：如果某台下游服务器希望自动跟随上游更新，可启用此 profile：
+  #   docker compose --profile auto-update up -d
+  # 默认不启动，下游完全自主决定是否以及何时拉取更新。
+  watchtower:
+    image: containrrr/watchtower:latest
+    container_name: readsite-watchtower
+    profiles: ["auto-update"]
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: --label-enable --cleanup --interval 3600

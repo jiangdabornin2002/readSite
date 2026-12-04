@@ -1,0 +1,52 @@
+# 1. 换行符规范（统一仓库内与检出时为 LF，仅 Windows 脚本保留 CRLF）
+* text=auto eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# 2. 常见二进制文件（禁止 Git 自动转换换行符，并跳过文本 Diff）
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.7z binary
+*.tar.gz binary
+*.exe binary
+*.dll binary
+*.so binary
+*.dylib binary
+*.whl binary
+*.sqlite binary
+*.db binary
+
+# 3. 增强特定语言的 Diff 函数/章节上下文识别
+*.py diff=python
+*.c diff=cpp
+*.cpp diff=cpp
+*.h diff=cpp
+*.hpp diff=cpp
+*.rs diff=rust
+*.go diff=golang
+*.md diff=markdown
+
+# 4. 锁文件与自动生成文件（在 GitHub/GitLab PR 界面默认折叠，且不计入仓库语言占比）
+package-lock.json linguist-generated=true
+pnpm-lock.yaml linguist-generated=true
+yarn.lock linguist-generated=true
+uv.lock linguist-generated=true
+poetry.lock linguist-generated=true
+*.min.js linguist-generated=true
+*.min.css linguist-generated=true
+dist/** linguist-generated=true
+vendor/** linguist-vendored=true
+
+# 5. 执行 git archive 或下载 Release 源码包时排除的文件/目录
+.github/ export-ignore
+.gitignore export-ignore
+.gitattributes export-ignore
+tests/ export-ignore
