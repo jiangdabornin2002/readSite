@@ -10,22 +10,37 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
-
-from backend.config import BOOKS_DIR
-from backend.db import init_db
-from backend.scanner import scan_books_directory
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="扫描 books/ 目录下的 .txt 文章并构建 Tantivy 全文索引")
     parser.add_argument("--rebuild", action="store_true", help="清空并全量重建索引")
-    parser.add_argument("--batch-size", type=int, default=500, help="每批提交文章数量（默认 500）")
+    parser.add_argument(
+        "--heap-mb",
+        type=int,
+        default=128,
+        help="Tantivy 写入内存堆大小（MB，本地电脑默认 128；512MB 小服务器建议 16）",
+    )
+    parser.add_argument(
+        "--commit-docs",
+        type=int,
+        default=5000,
+        help="每隔多少篇做一次安全检查点提交并回收内存（本地默认 5000）",
+    )
     args = parser.parse_args()
+
+    # 在导入 backend.config 前设置写入堆大小，避免本地大内存机器频繁产生碎片段文件
+    os.environ.setdefault("READSITE_INDEX_HEAP", str(max(16, args.heap_mb) * 1024 * 1024))
+
+    from backend.config import BOOKS_DIR
+    from backend.db import init_db
+    from backend.scanner import scan_books_directory
 
     init_db()
     print(f"文章目录: {BOOKS_DIR}")
-    print("模式:", "全量重建" if args.rebuild else "增量扫描")
+    print(f"模式: {'全量重建' if args.rebuild else '增量扫描'} | 写入堆: {max(16, args.heap_mb)}MB | 检查点: 每 {args.commit_docs} 篇")
 
     def on_progress(st: dict) -> None:
         sec = max(st["durationSec"], 0.01)
@@ -39,7 +54,7 @@ def main() -> None:
 
     result = scan_books_directory(
         full_rebuild=args.rebuild,
-        batch_size=args.batch_size,
+        commit_docs=args.commit_docs,
         progress_cb=on_progress,
     )
     print()

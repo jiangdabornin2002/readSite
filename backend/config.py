@@ -16,14 +16,16 @@ TMP_DIR = DATA_DIR / ".tmp"
 # 长文阅读单段目标字数（约 25,000 字一段，兼顾流畅阅读与手机浏览器渲染速度）
 READER_SEGMENT_CHARS = int(os.environ.get("READSITE_SEGMENT_CHARS", "25000"))
 
-# 低内存防 OOM 默认参数（512MB 内存也能稳跑；大内存服务器可通过环境变量调大提速）
+# 低内存防 OOM 默认参数（512MB~1GB 内存稳跑；大内存服务器可通过环境变量调大提速）
+# Tantivy 单线程最低堆约 15MB，默认 16MB 可将合并峰值压到最低
 TANTIVY_WRITER_HEAP = max(
     15 * 1024 * 1024,
-    int(os.environ.get("READSITE_INDEX_HEAP", str(24 * 1024 * 1024))),
+    int(os.environ.get("READSITE_INDEX_HEAP", str(16 * 1024 * 1024))),
 )
 TANTIVY_WRITER_THREADS = max(1, int(os.environ.get("READSITE_INDEX_THREADS", "1")))
-SCAN_BATCH_DOCS = max(1, int(os.environ.get("READSITE_SCAN_BATCH_DOCS", "80")))
-SCAN_BATCH_BYTES = max(512 * 1024, int(os.environ.get("READSITE_SCAN_BATCH_BYTES", str(4 * 1024 * 1024))))
+# 流式扫描的检查点提交间隔（避免每几 MB 就 commit 导致 Tantivy 碎片段合并风暴）
+SCAN_COMMIT_DOCS = max(50, int(os.environ.get("READSITE_COMMIT_DOCS", "1000")))
+SCAN_COMMIT_BYTES = max(8 * 1024 * 1024, int(os.environ.get("READSITE_COMMIT_BYTES", str(48 * 1024 * 1024))))
 SQLITE_CACHE_KB = max(1024, int(os.environ.get("READSITE_SQLITE_CACHE_KB", "4096")))
 ARCHIVE_CACHE_MAX_BYTES = max(1024 * 1024, int(os.environ.get("READSITE_ARCHIVE_CACHE_BYTES", str(8 * 1024 * 1024))))
 ARCHIVE_CACHE_MAX_ENTRY_BYTES = int(os.environ.get("READSITE_ARCHIVE_ENTRY_MAX_BYTES", str(2 * 1024 * 1024)))
