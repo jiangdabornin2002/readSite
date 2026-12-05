@@ -402,7 +402,7 @@ button {
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: 248px;
+  width: 276px;
   height: 36px;
   padding: 0 8px;
   border-radius: var(--radius-md);
@@ -430,6 +430,39 @@ button {
 
 .searchFieldToggle:hover {
   color: var(--text);
+}
+
+/* 搜索框内常驻已选模式徽标（标题 / 内容 / 页面） */
+.searchModeBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 7px;
+  margin-right: 6px;
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: color var(--transition-fast), background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.searchModeBadge:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.searchModeBadge.isAccent {
+  color: var(--accent-label);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 .headerSearchField input {
@@ -478,13 +511,14 @@ button {
   background: var(--bg-hover);
 }
 
-/* 标题 / 内容 浮动切换药丸（复刻图 1） */
+/* 标题 / 内容 / 页面 浮动切换药丸 */
 .searchModePopover {
   position: absolute;
   top: calc(100% + 7px);
   left: 0;
   display: inline-flex;
   align-items: center;
+  gap: 2px;
   padding: 3px;
   border-radius: 9px;
   background: var(--bg-elevated);
@@ -492,6 +526,11 @@ button {
   box-shadow: var(--shadow-popover);
   z-index: 82;
   animation: popoverFade 110ms ease-out;
+}
+
+.searchModePopover[hidden],
+.searchModePopover button[hidden] {
+  display: none !important;
 }
 
 .searchModePopover button {

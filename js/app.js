@@ -304,7 +304,9 @@ const state = {
   registerInviteCode: "",
   query: "",
   searchMode: getPrefs().searchMode,
+  readerSearchMode: "page", // 阅读页搜索模式："page" | "title" | "content"
   inPageQuery: "",
+  inPageMatchIndex: -1,
   category: "all",
   sortBy: "publishedAt",
   sortOrder: "desc",
@@ -349,6 +351,8 @@ function parseHash() {
     const nextSeg = Math.max(0, Number(params.get("seg") || 0));
     if (nextId !== state.articleId) {
       state.inPageQuery = params.get("q") || "";
+      state.inPageMatchIndex = -1;
+      state.readerSearchMode = "page";
       state.readerPanel = null;
       state.mobileChromeHidden = false;
       state.currentArticle = null;
@@ -418,7 +422,7 @@ function buildCatalogHash(overrides = {}) {
   const params = new URLSearchParams();
   if (next.query.trim()) {
     params.set("q", next.query.trim());
-    if (next.searchMode === "title") params.set("mode", "title");
+    params.set("mode", next.searchMode === "title" ? "title" : "content");
   }
   if (next.category && next.category !== "all") params.set("cat", next.category);
   if (next.sortBy && next.sortBy !== "publishedAt") params.set("sort", next.sortBy);
@@ -465,6 +469,8 @@ const searchInput = document.getElementById("searchInput");
 const searchClearBtn = document.getElementById("searchClearBtn");
 const searchExpandToggle = document.getElementById("searchExpandToggle");
 const searchModePopover = document.getElementById("searchModePopover");
+const searchModeBadge = document.getElementById("searchModeBadge");
+const searchModePageBtn = document.getElementById("searchModePageBtn");
 const inPageMatchBadge = document.getElementById("inPageMatchBadge");
 const mobileBackLink = document.getElementById("mobileBackLink");
 const readingProgressEl = document.getElementById("readingProgress");
@@ -547,12 +553,46 @@ function renderMainMenuContent() {
   `;
 }
 
+const SEARCH_MODE_LABELS = {
+  title: "标题",
+  content: "内容",
+  page: "页面",
+};
+
+function getActiveSearchMode() {
+  return state.route === "article" ? state.readerSearchMode : state.searchMode;
+}
+
+function getSearchPlaceholder(mode) {
+  if (mode === "page") return "在当前页面查找";
+  if (mode === "title") return "搜索标题，多词用空格分开";
+  return "多个关键词用空格分开";
+}
+
 function syncSearchModeButtons() {
+  const isReader = state.route === "article";
+  const activeMode = getActiveSearchMode();
+
+  if (searchModePageBtn) {
+    searchModePageBtn.hidden = !isReader;
+  }
+
   searchModePopover.querySelectorAll("button[data-search-mode]").forEach((btn) => {
-    const active = btn.dataset.searchMode === state.searchMode;
+    const active = btn.dataset.searchMode === activeMode;
     btn.classList.toggle("isActive", active);
     btn.setAttribute("aria-checked", String(active));
   });
+
+  if (searchModeBadge) {
+    const label = SEARCH_MODE_LABELS[activeMode] || "内容";
+    searchModeBadge.textContent = label;
+    searchModeBadge.classList.toggle("isAccent", activeMode === "title" || activeMode === "page");
+    searchModeBadge.setAttribute("aria-label", `当前搜索范围：${label}，点击切换`);
+  }
+
+  const placeholder = getSearchPlaceholder(activeMode);
+  searchInput.placeholder = placeholder;
+  searchInput.setAttribute("aria-label", placeholder);
 }
 
 function updateHeaderState() {
@@ -590,24 +630,22 @@ function updateHeaderState() {
 
   searchForm.classList.toggle("isCollapsed", shouldCollapse);
 
+  syncSearchModeButtons();
+
   if (isReader) {
-    searchInput.placeholder = "在当前页面查找";
-    searchInput.setAttribute("aria-label", "在当前页面查找");
-    searchModePopover.hidden = true;
     if (document.activeElement !== searchInput) {
-      searchInput.value = state.inPageQuery;
+      searchInput.value = state.readerSearchMode === "page" ? state.inPageQuery : "";
     }
     if (state.inPageQuery.trim()) {
       searchForm.classList.add("isExpanded");
     } else if (document.activeElement !== searchInput) {
       searchForm.classList.remove("isExpanded");
     }
+    if (state.readerSearchMode !== "page") {
+      inPageMatchBadge.hidden = true;
+    }
   } else {
-    searchInput.placeholder =
-      state.searchMode === "title" ? "搜索标题，多词用空格分开" : "多个关键词用空格分开";
-    searchInput.setAttribute("aria-label", searchInput.placeholder);
     inPageMatchBadge.hidden = true;
-    syncSearchModeButtons();
     if (document.activeElement !== searchInput) {
       searchInput.value = state.route === "catalog" ? state.query : "";
     }
@@ -2257,15 +2295,16 @@ function hideSearchModePopover() {
 }
 
 function showSearchModePopoverIfApplicable() {
-  if (state.route !== "article") {
-    syncSearchModeButtons();
-    searchModePopover.hidden = false;
-  }
+  if (!state.user) return;
+  syncSearchModeButtons();
+  searchModePopover.hidden = false;
 }
 
-function closeAllPopovers() {
+function closeAllPopovers({ keepSearchMode = false } = {}) {
   closeMainMenu();
-  hideSearchModePopover();
+  if (!keepSearchMode) {
+    hideSearchModePopover();
+  }
   let changed = false;
   if (state.openPopover) {
     state.openPopover = null;
@@ -2353,15 +2392,20 @@ function commitCatalogSearch(value) {
   navigate(buildCatalogHash({ query: value, searchMode: state.searchMode, page: 1 }));
 }
 
-function commitInPageSearch(value, scrollToFirst = false) {
+function commitInPageSearch(value, jumpNext = false) {
+  const prevQuery = state.inPageQuery;
   state.inPageQuery = value;
+  if (value !== prevQuery) {
+    state.inPageMatchIndex = -1;
+  }
   if (state.currentArticle) {
     paintArticleView(state.currentArticle, { preserveScroll: true });
   }
-  if (scrollToFirst && value.trim()) {
-    const firstMark = viewRoot.querySelector("mark.searchHighlight");
-    if (firstMark) {
-      firstMark.scrollIntoView({ behavior: "smooth", block: "center" });
+  if (jumpNext && value.trim()) {
+    const marks = Array.from(viewRoot.querySelectorAll("mark.searchHighlight"));
+    if (marks.length > 0) {
+      state.inPageMatchIndex = (state.inPageMatchIndex + 1) % marks.length;
+      marks[state.inPageMatchIndex].scrollIntoView({ behavior: "smooth", block: "center" });
     }
   }
 }
@@ -2369,6 +2413,26 @@ function commitInPageSearch(value, scrollToFirst = false) {
 searchInput.addEventListener("focus", () => {
   showSearchModePopoverIfApplicable();
 });
+
+searchInput.addEventListener("click", () => {
+  showSearchModePopoverIfApplicable();
+});
+
+if (searchModeBadge) {
+  searchModeBadge.addEventListener("mousedown", (e) => {
+    e.preventDefault();
+  });
+  searchModeBadge.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const willOpen = searchModePopover.hidden;
+    if (willOpen) {
+      showSearchModePopoverIfApplicable();
+      searchInput.focus();
+    } else {
+      hideSearchModePopover();
+    }
+  });
+}
 
 searchModePopover.addEventListener("mousedown", (e) => {
   e.preventDefault();
@@ -2378,12 +2442,39 @@ searchModePopover.addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-search-mode]");
   if (!btn) return;
   const nextMode = btn.dataset.searchMode;
-  if (nextMode === state.searchMode) return;
+
+  if (state.route === "article") {
+    if (nextMode === state.readerSearchMode) {
+      hideSearchModePopover();
+      return;
+    }
+    state.readerSearchMode = nextMode;
+    if (nextMode === "title" || nextMode === "content") {
+      state.searchMode = nextMode;
+      savePref("readsite-search-mode", nextMode);
+    }
+    syncSearchModeButtons();
+    const val = searchInput.value.trim();
+    if (nextMode === "page") {
+      commitInPageSearch(searchInput.value, false);
+    } else {
+      inPageMatchBadge.hidden = true;
+      if (val) {
+        hideSearchModePopover();
+        commitCatalogSearch(val);
+      }
+    }
+    return;
+  }
+
+  if (nextMode !== "title" && nextMode !== "content") return;
+  if (nextMode === state.searchMode) {
+    hideSearchModePopover();
+    return;
+  }
   state.searchMode = nextMode;
   savePref("readsite-search-mode", nextMode);
   syncSearchModeButtons();
-  searchInput.placeholder =
-    nextMode === "title" ? "搜索标题，多词用空格分开" : "多个关键词用空格分开";
   if (searchInput.value.trim()) {
     commitCatalogSearch(searchInput.value);
   }
@@ -2427,9 +2518,11 @@ searchInput.addEventListener("input", () => {
   searchClearBtn.hidden = !searchInput.value;
   clearTimeout(searchTimer);
   if (state.route === "article") {
-    searchTimer = setTimeout(() => {
-      commitInPageSearch(searchInput.value, false);
-    }, 100);
+    if (state.readerSearchMode === "page") {
+      searchTimer = setTimeout(() => {
+        commitInPageSearch(searchInput.value, false);
+      }, 100);
+    }
   } else {
     searchTimer = setTimeout(() => {
       commitCatalogSearch(searchInput.value);
@@ -2440,13 +2533,13 @@ searchInput.addEventListener("input", () => {
 searchForm.addEventListener("submit", (e) => {
   e.preventDefault();
   clearTimeout(searchTimer);
-  if (state.route === "article") {
+  if (state.route === "article" && state.readerSearchMode === "page") {
     commitInPageSearch(searchInput.value, true);
   } else {
+    hideSearchModePopover();
     commitCatalogSearch(searchInput.value);
     if (isMobileViewport()) {
       searchForm.classList.remove("isExpanded");
-      hideSearchModePopover();
       searchInput.blur();
     }
   }
@@ -2456,9 +2549,9 @@ searchClearBtn.addEventListener("click", () => {
   searchInput.value = "";
   searchClearBtn.hidden = true;
   clearTimeout(searchTimer);
-  if (state.route === "article") {
+  if (state.route === "article" && state.readerSearchMode === "page") {
     commitInPageSearch("");
-  } else {
+  } else if (state.route !== "article") {
     commitCatalogSearch("");
   }
   searchInput.focus();
@@ -2926,7 +3019,8 @@ viewRoot.addEventListener("submit", async (e) => {
 });
 
 document.addEventListener("click", (e) => {
-  if (!e.target.closest(".searchForm")) {
+  const insideSearch = Boolean(e.target.closest(".searchForm"));
+  if (!insideSearch) {
     hideSearchModePopover();
   }
   if (
@@ -2935,7 +3029,7 @@ document.addEventListener("click", (e) => {
     !e.target.closest(".readerToolRail") &&
     !e.target.closest(".readerToolPanel")
   ) {
-    closeAllPopovers();
+    closeAllPopovers({ keepSearchMode: insideSearch });
   }
 });
 

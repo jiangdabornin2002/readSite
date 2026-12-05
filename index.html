@@ -132,6 +132,13 @@
                   <path d="m21 21-4.3-4.3"></path>
                 </svg>
               </button>
+              <button
+                class="searchModeBadge"
+                id="searchModeBadge"
+                type="button"
+                title="点击切换搜索范围"
+                aria-label="当前搜索范围：内容，点击切换"
+              >内容</button>
               <input
                 id="searchInput"
                 type="search"
@@ -156,10 +163,11 @@
               </button>
             </div>
 
-            <!-- 搜索模式切换浮条（标题 / 内容，复刻图 1） -->
+            <!-- 搜索模式切换浮条（目录页：标题 / 内容；阅读页：标题 / 内容 / 页面） -->
             <div class="searchModePopover" id="searchModePopover" role="radiogroup" aria-label="搜索范围" hidden>
               <button type="button" role="radio" data-search-mode="title" aria-checked="false">标题</button>
               <button type="button" role="radio" data-search-mode="content" class="isActive" aria-checked="true">内容</button>
+              <button type="button" role="radio" data-search-mode="page" id="searchModePageBtn" aria-checked="false" hidden>页面</button>
             </div>
           </div>
 
