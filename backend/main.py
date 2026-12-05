@@ -579,4 +579,16 @@ app.mount("/js", StaticFiles(directory=str(BASE_DIR / "js")), name="js")
 
 @app.get("/", include_in_schema=False)
 def serve_index() -> FileResponse:
-    return FileResponse(str(BASE_DIR / "index.html"))
+    return FileResponse(
+        str(BASE_DIR / "index.html"),
+        headers={"Cache-Control": "no-cache"},
+    )
+
+
+@app.middleware("http")
+async def _no_stale_static_cache(request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if path == "/" or path.startswith("/js/") or path.startswith("/css/"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response

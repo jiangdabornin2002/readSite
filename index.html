@@ -78,7 +78,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/styles.css?v=20261205-3" />
 </head>
 <body>
   <div id="readingProgress" class="readingProgress" aria-hidden="true"></div>
@@ -148,6 +148,15 @@
                 enterkeyhint="search"
               />
               <span class="inPageMatchBadge" id="inPageMatchBadge" hidden></span>
+              <div class="currentFindControls" id="currentFindControls" role="group" aria-label="页面查找结果" hidden>
+                <output id="currentFindOutput" aria-live="polite">0 / 0</output>
+                <button type="button" id="currentFindPrev" aria-label="上一个匹配项" title="上一个匹配项 (Shift+Enter)">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg>
+                </button>
+                <button type="button" id="currentFindNext" aria-label="下一个匹配项" title="下一个匹配项 (Enter)">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                </button>
+              </div>
               <button
                 class="searchClearBtn"
                 id="searchClearBtn"
@@ -230,6 +239,6 @@
   <!-- 轻提示 -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./js/app.js?v=20261205-3"></script>
 </body>
 </html>

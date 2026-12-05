@@ -460,8 +460,8 @@ button {
 }
 
 .searchModeBadge.isAccent {
-  color: var(--accent-label);
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
   background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
@@ -491,6 +491,52 @@ button {
   white-space: nowrap;
   padding: 0 4px;
   font-variant-numeric: tabular-nums;
+}
+
+/* 篇内查找匹配计数与上下跳转条（复刻原站 currentFindControls） */
+.currentFindControls {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 2px;
+  padding-left: 4px;
+  border-left: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.currentFindControls[hidden] {
+  display: none !important;
+}
+
+.currentFindControls output {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  padding: 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.currentFindControls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  color: var(--text-muted);
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.currentFindControls button:hover {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+
+mark.searchHighlight.isCurrentMatch {
+  background: var(--accent);
+  color: #ffffff;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 32%, transparent);
 }
 
 .searchClearBtn {
