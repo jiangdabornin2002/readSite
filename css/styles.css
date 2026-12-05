@@ -402,7 +402,7 @@ button {
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: 276px;
+  width: 260px;
   height: 36px;
   padding: 0 8px;
   border-radius: var(--radius-md);
@@ -413,15 +413,15 @@ button {
 
 .headerSearchField:focus-within {
   border-color: var(--border-strong);
-  background: var(--bg-elevated);
+  background: var(--bg-subtle);
 }
 
 .searchFieldToggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   margin-right: 4px;
   border-radius: var(--radius-sm);
   color: var(--text-muted);
@@ -430,39 +430,6 @@ button {
 
 .searchFieldToggle:hover {
   color: var(--text);
-}
-
-/* 搜索框内常驻已选模式徽标（标题 / 内容 / 页面） */
-.searchModeBadge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 22px;
-  padding: 0 7px;
-  margin-right: 6px;
-  border-radius: 5px;
-  font-size: 12px;
-  line-height: 1;
-  font-weight: 500;
-  color: var(--text-secondary);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  white-space: nowrap;
-  flex-shrink: 0;
-  cursor: pointer;
-  transition: color var(--transition-fast), background-color var(--transition-fast),
-    border-color var(--transition-fast);
-}
-
-.searchModeBadge:hover {
-  color: var(--text);
-  border-color: var(--border-strong);
-}
-
-.searchModeBadge.isAccent {
-  color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 .headerSearchField input {
@@ -485,34 +452,34 @@ button {
   appearance: none;
 }
 
-.inPageMatchBadge {
-  font-size: 11.5px;
-  color: var(--text-muted);
-  white-space: nowrap;
-  padding: 0 4px;
-  font-variant-numeric: tabular-nums;
-}
-
-/* 篇内查找匹配计数与上下跳转条（复刻原站 currentFindControls） */
+/* 1:1 复刻原站右下方悬浮页面查找胶囊 currentFindControls */
 .currentFindControls {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 81;
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  margin-left: 2px;
-  padding-left: 4px;
-  border-left: 1px solid var(--border);
-  flex-shrink: 0;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-popover);
 }
 
-.currentFindControls[hidden] {
+.currentFindControls[hidden],
+.searchForm.isModeMenuOpen .currentFindControls {
   display: none !important;
 }
 
 .currentFindControls output {
-  font-size: 11.5px;
+  min-width: 56px;
+  padding: 0 7px;
+  font-size: 12px;
   color: var(--text-muted);
+  text-align: center;
   white-space: nowrap;
-  padding: 0 4px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -520,9 +487,9 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 5px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
   color: var(--text-muted);
   transition: color var(--transition-fast), background-color var(--transition-fast);
 }
@@ -557,21 +524,21 @@ mark.searchHighlight.isCurrentMatch {
   background: var(--bg-hover);
 }
 
-/* 标题 / 内容 / 页面 浮动切换药丸 */
+/* 1:1 复刻原站 segmentedControl isCompact searchModeMenu */
 .searchModePopover {
   position: absolute;
-  top: calc(100% + 7px);
+  top: calc(100% + 6px);
   left: 0;
+  width: max-content;
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 3px;
-  border-radius: 9px;
-  background: var(--bg-elevated);
+  padding: 2px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text) 5%, var(--bg-elevated));
   border: 1px solid var(--border);
   box-shadow: var(--shadow-popover);
   z-index: 82;
-  animation: popoverFade 110ms ease-out;
 }
 
 .searchModePopover[hidden],
@@ -580,10 +547,11 @@ mark.searchHighlight.isCurrentMatch {
 }
 
 .searchModePopover button {
-  height: 28px;
-  padding: 0 12px;
+  min-height: 28px;
+  padding: 0 11px;
   border-radius: 6px;
   font-size: 13px;
+  font-weight: 500;
   color: var(--text-muted);
   white-space: nowrap;
   border: 1px solid transparent;

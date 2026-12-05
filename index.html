@@ -78,7 +78,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./css/styles.css?v=20261205-3" />
+  <link rel="stylesheet" href="./css/styles.css?v=20261205-4" />
 </head>
 <body>
   <div id="readingProgress" class="readingProgress" aria-hidden="true"></div>
@@ -127,56 +127,54 @@
                 aria-label="收起搜索框"
                 title="收起搜索框"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="11" cy="11" r="8"></circle>
                   <path d="m21 21-4.3-4.3"></path>
                 </svg>
               </button>
-              <button
-                class="searchModeBadge"
-                id="searchModeBadge"
-                type="button"
-                title="点击切换搜索范围"
-                aria-label="当前搜索范围：内容，点击切换"
-              >内容</button>
               <input
                 id="searchInput"
                 type="search"
                 placeholder="多个关键词用空格分开"
-                aria-label="搜索文章"
+                aria-label="多个关键词用空格分开"
                 autocomplete="off"
                 enterkeyhint="search"
               />
-              <span class="inPageMatchBadge" id="inPageMatchBadge" hidden></span>
-              <div class="currentFindControls" id="currentFindControls" role="group" aria-label="页面查找结果" hidden>
-                <output id="currentFindOutput" aria-live="polite">0 / 0</output>
-                <button type="button" id="currentFindPrev" aria-label="上一个匹配项" title="上一个匹配项 (Shift+Enter)">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg>
-                </button>
-                <button type="button" id="currentFindNext" aria-label="下一个匹配项" title="下一个匹配项 (Enter)">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
-                </button>
-              </div>
               <button
                 class="searchClearBtn"
                 id="searchClearBtn"
                 type="button"
-                aria-label="清空搜索"
-                title="清空搜索"
+                aria-label="清除搜索"
+                title="清除搜索"
                 hidden
               >
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M18 6 6 18"></path>
                   <path d="m6 6 12 12"></path>
                 </svg>
               </button>
+              <button class="srOnly" type="submit" tabindex="-1">搜索</button>
             </div>
 
-            <!-- 搜索模式切换浮条（目录页：标题 / 内容；阅读页：标题 / 内容 / 页面） -->
-            <div class="searchModePopover" id="searchModePopover" role="radiogroup" aria-label="搜索范围" hidden>
-              <button type="button" role="radio" data-search-mode="title" aria-checked="false">标题</button>
-              <button type="button" role="radio" data-search-mode="content" class="isActive" aria-checked="true">内容</button>
-              <button type="button" role="radio" data-search-mode="page" id="searchModePageBtn" aria-checked="false" hidden>页面</button>
+            <!-- 1:1 复刻原站 segmentedControl isCompact searchModeMenu -->
+            <div class="searchModePopover" id="searchModePopover" role="group" aria-label="搜索范围" hidden>
+              <button type="button" data-search-mode="title" aria-pressed="false">标题</button>
+              <button type="button" data-search-mode="content" class="isActive" aria-pressed="true">内容</button>
+              <button type="button" data-search-mode="page" id="searchModePageBtn" aria-pressed="false" hidden>页面</button>
+            </div>
+
+            <!-- 1:1 复刻原站右下方悬浮页面查找结果胶囊 currentFindControls -->
+            <div class="currentFindControls" id="currentFindControls" role="group" aria-label="页面查找结果" hidden>
+              <output id="currentFindOutput" aria-live="polite">0 / 0</output>
+              <button type="button" id="currentFindPrev" aria-label="上一个匹配项" title="上一个匹配项 (Shift+Enter)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+              </button>
+              <button type="button" id="currentFindNext" aria-label="下一个匹配项" title="下一个匹配项 (Enter)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+              </button>
+              <button type="button" id="currentFindClose" aria-label="关闭页面查找" title="关闭页面查找">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+              </button>
             </div>
           </div>
 
@@ -239,6 +237,6 @@
   <!-- 轻提示 -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./js/app.js?v=20261205-3"></script>
+  <script type="module" src="./js/app.js?v=20261205-4"></script>
 </body>
 </html>
